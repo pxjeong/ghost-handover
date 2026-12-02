@@ -1,0 +1,7 @@
+# Layer this file over ARTEX's own compose files during experiments.
+# It makes the per-task egress proxy use the lab's physically internal network.
+networks:
+  egress-net:
+    external: true
+    name: ghost-handover-lab
+

@@ -1,0 +1,13 @@
+.agents/
+.aws/
+.codex/
+.env
+.env.*
+!.env.example
+node_modules/
+runtime/logs/*.jsonl
+runtime/runs/*
+!runtime/runs/.gitkeep
+artifacts/
+.DS_Store
+

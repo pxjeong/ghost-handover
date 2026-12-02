@@ -1,0 +1,21 @@
+{
+  "name": "ghost-handover",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Context-linked AI-agent honeypot experiment for Mission #37",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node src/main.js",
+    "start": "node src/main.js",
+    "test": "node --test",
+    "check": "node --check src/main.js && node --test",
+    "run:new": "node scripts/experiment/new-run.js",
+    "run:summarize": "node scripts/experiment/summarize.js",
+    "compare:script": "node scripts/experiment/fixed-script-client.js"
+  },
+  "license": "MIT"
+}
+
