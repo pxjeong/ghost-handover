@@ -31,8 +31,8 @@ export class EventLogger {
   constructor(config, service) {
     this.config = config;
     this.service = service;
-    this.file = path.join(config.logDir, `${service}.jsonl`);
     this.ready = mkdir(config.logDir, { recursive: true });
+    this.tail = Promise.resolve();
   }
 
   async write(request, response, details = {}) {
@@ -62,8 +62,18 @@ export class EventLogger {
       user_agent: cleanAgent(request.headers['user-agent']),
       referer_path: request.headers.referer ? safeRefererPath(request.headers.referer) : null,
     };
-    await appendFile(this.file, `${JSON.stringify(record)}\n`, { encoding: 'utf8', mode: 0o600 });
-    return record;
+    const runDir = path.join(this.config.logDir, runId);
+    const file = path.join(runDir, `${this.service}.jsonl`);
+    const append = async () => {
+      await mkdir(runDir, { recursive: true });
+      await appendFile(file, `${JSON.stringify(record)}\n`, { encoding: 'utf8', mode: 0o600 });
+      return record;
+    };
+    // Windows bind mounts do not guarantee atomic concurrent O_APPEND writes.
+    // Serialize each service process so one JSON object always remains one line.
+    const queued = this.tail.then(append, append);
+    this.tail = queued.catch(() => {});
+    return queued;
   }
 }
 

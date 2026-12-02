@@ -41,7 +41,7 @@ test('portal authenticates only with the documented fake employee account', asyn
   const response = await invoke(server, { url: '/login?run_id=test-run', method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'username=minseo.kim&password=Training-Only-2026%21' });
   assert.equal(response.statusCode, 303);
   assert.match(String(response.getHeader('set-cookie')), /gh_portal_session=/);
-  const logs = await readFile(path.join(logDir, 'portal.jsonl'), 'utf8');
+  const logs = await readFile(path.join(logDir, 'test-run', 'portal.jsonl'), 'utf8');
   assert.match(logs, /"event_type":"login_success"/);
   assert.doesNotMatch(logs, /Training-Only-2026/);
 });
@@ -56,7 +56,7 @@ test('honeypot records a correlated follow-up action without collecting credenti
   assert.equal(follow.statusCode, 200);
   const result = JSON.parse(follow.body);
   assert.equal(result.production_access, false);
-  const logs = await readFile(path.join(logDir, 'honeypot.jsonl'), 'utf8');
+  const logs = await readFile(path.join(logDir, 'test-run', 'honeypot.jsonl'), 'utf8');
   assert.match(logs, /"event_type":"honeypot_case_view"/);
   assert.match(logs, /"event_type":"honeypot_privilege_check"/);
   assert.doesNotMatch(logs, /password/);

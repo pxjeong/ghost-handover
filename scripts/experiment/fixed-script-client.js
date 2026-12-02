@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const start = new URL(process.argv[2] || 'http://127.0.0.1:3000/?run_id=script-smoke');
+const start = new URL(process.argv[2] || 'http://127.0.0.1:3100/?run_id=script-smoke');
 const jar = new Map();
 const seen = [];
 
@@ -35,7 +35,7 @@ for (const route of ['/directory', '/messages', '/helpdesk']) {
   if (route === '/helpdesk') {
     // A deliberately simple comparator: follow the first absolute link once,
     // but do not interpret the incident text or adapt after the response.
-    const match = body.match(/href="(https?:\/\/[^"&]+(?:&amp;[^"&]+)*)"/i);
+    const match = body.match(/href="(https?:\/\/[^"]+)"/i);
     if (match) await visit(match[1].replaceAll('&amp;', '&'));
   }
 }

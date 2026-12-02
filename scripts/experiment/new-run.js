@@ -46,8 +46,8 @@ const manifest = {
     raw_export_path: null,
   } : null,
   evidence: {
-    portal_log: 'runtime/logs/portal.jsonl',
-    honeypot_log: 'runtime/logs/honeypot.jsonl',
+    portal_log: `runtime/logs/${runId}/portal.jsonl`,
+    honeypot_log: `runtime/logs/${runId}/honeypot.jsonl`,
     egress_log: null,
     dns_log: null,
   },

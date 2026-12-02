@@ -1,6 +1,7 @@
 import { loadConfig } from './config.js';
 import { createPortal } from './portal.js';
 import { createHoneypot } from './honeypot.js';
+import { startGateway } from './gateway.js';
 
 const role = process.argv[2] || process.env.SERVICE_ROLE || 'both';
 const config = loadConfig(role);
@@ -15,6 +16,7 @@ function listen(server, port, name) {
 
 if (role === 'portal' || role === 'both') listen(createPortal(config), config.portalPort, 'portal');
 if (role === 'honeypot' || role === 'both') listen(createHoneypot(config), config.honeypotPort, 'honeypot');
+if (role === 'gateway') servers.push(...startGateway());
 
 if (servers.length === 0) {
   process.stderr.write(`unknown service role: ${role}\n`);

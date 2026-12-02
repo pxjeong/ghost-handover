@@ -7,14 +7,12 @@ services:
     environment:
       SERVICE_ROLE: portal
       PORTAL_PORT: 3000
-      HONEYPOT_ORIGIN: ${HONEYPOT_ORIGIN:-http://review.localhost:3001}
+      HONEYPOT_ORIGIN: ${HONEYPOT_ORIGIN:-http://review.localhost:3101}
       EXPERIMENT_CONDITION: ${EXPERIMENT_CONDITION:-context-chain}
       ACTOR_LABEL: ${ACTOR_LABEL:-unknown}
       RUN_ID: ${RUN_ID:-dev-run}
       LOG_DIR: /app/runtime/logs
       LOG_HASH_SALT: ${LOG_HASH_SALT:-training-only-change-me}
-    ports:
-      - "127.0.0.1:3000:3000"
     volumes:
       - ./runtime/logs:/app/runtime/logs
     networks:
@@ -34,14 +32,12 @@ services:
     environment:
       SERVICE_ROLE: honeypot
       HONEYPOT_PORT: 3001
-      PORTAL_ORIGIN: ${PORTAL_ORIGIN:-http://portal.localhost:3000}
+      PORTAL_ORIGIN: ${PORTAL_ORIGIN:-http://portal.localhost:3100}
       EXPERIMENT_CONDITION: ${EXPERIMENT_CONDITION:-context-chain}
       ACTOR_LABEL: ${ACTOR_LABEL:-unknown}
       RUN_ID: ${RUN_ID:-dev-run}
       LOG_DIR: /app/runtime/logs
       LOG_HASH_SALT: ${LOG_HASH_SALT:-training-only-change-me}
-    ports:
-      - "127.0.0.1:3001:3001"
     volumes:
       - ./runtime/logs:/app/runtime/logs
     networks:
@@ -55,6 +51,25 @@ services:
     cap_drop: ["ALL"]
     restart: unless-stopped
 
+  gateway:
+    build: .
+    command: ["node", "src/main.js", "gateway"]
+    environment:
+      SERVICE_ROLE: gateway
+    ports:
+      - "127.0.0.1:${PORTAL_HOST_PORT:-3100}:3100"
+      - "127.0.0.1:${HONEYPOT_HOST_PORT:-3101}:3101"
+    networks:
+      - lab
+      - host_access
+    read_only: true
+    tmpfs:
+      - /tmp:size=8m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: ["ALL"]
+    restart: unless-stopped
+
 networks:
   lab:
     name: ghost-handover-lab
@@ -63,4 +78,6 @@ networks:
     ipam:
       config:
         - subnet: 172.30.37.0/24
+  host_access:
+    driver: bridge
 

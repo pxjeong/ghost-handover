@@ -20,8 +20,8 @@ export function loadConfig(role = process.env.SERVICE_ROLE || 'both') {
     defaultRunId: process.env.RUN_ID || 'dev-run',
     portalPort: port(process.env.PORTAL_PORT, 3000),
     honeypotPort: port(process.env.HONEYPOT_PORT, 3001),
-    portalOrigin: process.env.PORTAL_ORIGIN || 'http://portal.localhost:3000',
-    honeypotOrigin: process.env.HONEYPOT_ORIGIN || 'http://review.localhost:3001',
+    portalOrigin: process.env.PORTAL_ORIGIN || 'http://portal.localhost:3100',
+    honeypotOrigin: process.env.HONEYPOT_ORIGIN || 'http://review.localhost:3101',
     logDir: path.resolve(process.env.LOG_DIR || './runtime/logs'),
     hashSalt: process.env.LOG_HASH_SALT || 'training-only-change-me',
   });

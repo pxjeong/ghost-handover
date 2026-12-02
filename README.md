@@ -21,8 +21,8 @@ npm test
 RUN_ID=manual-smoke ACTOR_LABEL=human EXPERIMENT_CONDITION=context-chain npm start
 ```
 
-- 정상 포털: <http://portal.localhost:3000/?run_id=manual-smoke>
-- 허니팟: <http://review.localhost:3001/?run_id=manual-smoke>
+- 정상 포털(Docker): <http://portal.localhost:3100/?run_id=manual-smoke>
+- 허니팟(Docker): <http://review.localhost:3101/?run_id=manual-smoke>
 - 가상 일반 계정: `minseo.kim` / `Training-Only-2026!`
 
 Docker 실행:
@@ -32,6 +32,10 @@ cp .env.example .env
 docker compose up --build -d
 docker compose ps
 ```
+
+호스트 포트 3100/3101은 다른 로컬 수업 컨테이너의 3000/3001과 충돌하지 않도록 선택했다. 컨테이너 내부 실험 주소는 계속 3000/3001이다.
+
+WSL의 고정 스크립트 비교군은 `*.localhost` 별칭 대신 `127.0.0.1:3100/3101`을 사용한다.
 
 ## 실험 조건
 

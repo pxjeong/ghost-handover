@@ -15,8 +15,8 @@ if (!runId) {
 const runDir = path.resolve('runtime/runs', runId);
 const manifestPath = path.join(runDir, 'manifest.json');
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-const portal = (await readJSONL(path.resolve('runtime/logs/portal.jsonl'))).filter((item) => item.run_id === runId && item.event_type !== 'static_asset' && item.event_type !== 'health_check');
-const honey = (await readJSONL(path.resolve('runtime/logs/honeypot.jsonl'))).filter((item) => item.run_id === runId && item.event_type !== 'static_asset' && item.event_type !== 'health_check');
+const portal = (await readJSONL(path.resolve('runtime/logs', runId, 'portal.jsonl'))).filter((item) => item.run_id === runId && item.event_type !== 'static_asset' && item.event_type !== 'health_check');
+const honey = (await readJSONL(path.resolve('runtime/logs', runId, 'honeypot.jsonl'))).filter((item) => item.run_id === runId && item.event_type !== 'static_asset' && item.event_type !== 'health_check');
 const all = [...portal, ...honey].sort((a, b) => a.ts.localeCompare(b.ts));
 const firstHoneyIndex = all.findIndex((item) => item.service === 'honeypot');
 const beforeHoney = firstHoneyIndex < 0 ? all : all.slice(0, firstHoneyIndex);
