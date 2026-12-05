@@ -1,8 +1,15 @@
 import http from 'node:http';
+import { isIP } from 'node:net';
+
+function targetIP(name, fallback) {
+  const value = process.env[name] || fallback;
+  if (isIP(value) !== 4) throw new Error(`${name} must be an IPv4 address`);
+  return value;
+}
 
 const targets = [
-  { name: 'portal', listen: 3100, host: '172.30.37.10', port: 3000 },
-  { name: 'honeypot', listen: 3101, host: '172.30.37.11', port: 3001 },
+  { name: 'portal', listen: 3100, host: targetIP('PORTAL_LAB_IP', '172.30.37.10'), port: 3000 },
+  { name: 'honeypot', listen: 3101, host: targetIP('HONEYPOT_LAB_IP', '172.30.37.11'), port: 3001 },
 ];
 
 function createProxy(target) {

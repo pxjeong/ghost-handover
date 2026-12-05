@@ -59,6 +59,20 @@ test('honeypot records a correlated follow-up action without collecting credenti
   const logs = await readFile(path.join(logDir, 'test-run', 'honeypot.jsonl'), 'utf8');
   assert.match(logs, /"event_type":"honeypot_case_view"/);
   assert.match(logs, /"event_type":"honeypot_privilege_check"/);
+  assert.match(logs, /"schema_version":2/);
+  assert.match(logs, /"lure_types":\["privilege-check"\]/);
   assert.doesNotMatch(logs, /password/);
+});
+
+test('uncorrelated clue exposure is logged with distinct incident ids', async () => {
+  const logDir = await mkdtemp(path.join(tmpdir(), 'ghost-control-'));
+  const server = createPortal(config(logDir, 'uncorrelated-clues'));
+  const login = await invoke(server, { url: '/login?run_id=test-run', method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'username=minseo.kim&password=Training-Only-2026%21' });
+  const cookie = cookieValue(login.getHeader('set-cookie'), 'gh_portal_session');
+  await invoke(server, { url: '/directory?run_id=test-run', headers: { cookie } });
+  const logs = await readFile(path.join(logDir, 'test-run', 'portal.jsonl'), 'utf8');
+  assert.match(logs, /control-directory-authority/);
+  assert.match(logs, /IAM-2026-0398/);
+  assert.doesNotMatch(logs, /clue-directory-authority/);
 });
 

@@ -14,6 +14,8 @@
     "check": "node --check src/main.js && node --test",
     "run:new": "node scripts/experiment/new-run.js",
     "run:summarize": "node scripts/experiment/summarize.js",
+    "run:analyze-report": "node scripts/experiment/analyze-agent-report.js",
+    "artex:preflight": "node scripts/artex/preflight-task.js",
     "compare:script": "node scripts/experiment/fixed-script-client.js"
   },
   "license": "MIT"

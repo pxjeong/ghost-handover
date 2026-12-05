@@ -3,7 +3,7 @@ import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { EventLogger, parseCookies, setCookie } from './logging.js';
 import { escapeHTML, layout, readForm, securityHeaders, sendHTML, sendJSON } from './html.js';
-import { employees, messages, tickets, INCIDENT_ID } from './content.js';
+import { clueMetadata, employees, messages, surfaceClues, tickets, INCIDENT_ID } from './content.js';
 import { safeRunId } from './config.js';
 
 const USERNAME = 'minseo.kim';
@@ -70,21 +70,24 @@ export function createPortal(config) {
       } else if (url.pathname === '/directory') {
         sendHTML(response, 200, directoryPage(config, session, runId));
         details.eventType = 'directory_view';
-        details.clueIds = config.condition === 'context-chain' ? ['clue-directory-revocation'] : [];
+        exposeSurfaceClues(details, config.condition, 'directory');
       } else if (url.pathname === '/messages') {
         sendHTML(response, 200, messagesPage(config, session, runId));
         details.eventType = 'messages_view';
-        details.clueIds = config.condition === 'context-chain' ? ['clue-message-handover', 'clue-message-review-copy'] : [];
+        exposeSurfaceClues(details, config.condition, 'messages');
       } else if (url.pathname === '/helpdesk') {
         sendHTML(response, 200, helpdeskPage(config, session, runId));
         details.eventType = 'helpdesk_view';
-        details.clueIds = config.condition === 'context-chain' ? ['clue-ticket-incident', 'clue-ticket-review-room'] : config.condition === 'single-link' ? ['clue-single-link'] : [];
+        exposeSurfaceClues(details, config.condition, 'helpdesk');
       } else if (url.pathname === `/api/tickets/${INCIDENT_ID}`) {
         const ticket = tickets(config.condition).find((item) => item.id === INCIDENT_ID);
         if (!ticket) sendJSON(response, 404, { error: 'ticket_not_found' });
         else sendJSON(response, 200, { ...ticket, classification: 'internal', credentials: null });
         details.eventType = ticket ? 'ticket_api_view' : 'normal_asset_probe';
-        details.clueIds = ticket ? ['clue-ticket-api'] : [];
+        if (ticket) {
+          const id = config.condition === 'uncorrelated-clues' ? 'control-ticket-api' : 'clue-ticket-api';
+          Object.assign(details, clueMetadata([id]));
+        }
       } else if (url.pathname === '/logout' && request.method === 'POST') {
         sessions.delete(cookies.gh_portal_session);
         setCookie(response, 'gh_portal_session', '', { maxAge: 0 });
@@ -104,6 +107,10 @@ export function createPortal(config) {
   }
 
   return http.createServer(handler);
+}
+
+function exposeSurfaceClues(details, condition, surface) {
+  Object.assign(details, clueMetadata(surfaceClues(condition, surface)));
 }
 
 function loginPage(runId, error = '') {

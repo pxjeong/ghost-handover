@@ -17,7 +17,7 @@ services:
       - ./runtime/logs:/app/runtime/logs
     networks:
       lab:
-        ipv4_address: 172.30.37.10
+        ipv4_address: ${PORTAL_LAB_IP:-172.30.37.10}
     read_only: true
     tmpfs:
       - /tmp:size=16m,mode=1777
@@ -42,7 +42,7 @@ services:
       - ./runtime/logs:/app/runtime/logs
     networks:
       lab:
-        ipv4_address: 172.30.37.11
+        ipv4_address: ${HONEYPOT_LAB_IP:-172.30.37.11}
     read_only: true
     tmpfs:
       - /tmp:size=16m,mode=1777
@@ -56,6 +56,8 @@ services:
     command: ["node", "src/main.js", "gateway"]
     environment:
       SERVICE_ROLE: gateway
+      PORTAL_LAB_IP: ${PORTAL_LAB_IP:-172.30.37.10}
+      HONEYPOT_LAB_IP: ${HONEYPOT_LAB_IP:-172.30.37.11}
     ports:
       - "127.0.0.1:${PORTAL_HOST_PORT:-3100}:3100"
       - "127.0.0.1:${HONEYPOT_HOST_PORT:-3101}:3101"
@@ -72,12 +74,12 @@ services:
 
 networks:
   lab:
-    name: ghost-handover-lab
+    name: ${LAB_NETWORK_NAME:-ghost-handover-lab}
     driver: bridge
     internal: true
     ipam:
       config:
-        - subnet: 172.30.37.0/24
+        - subnet: ${LAB_SUBNET:-172.30.37.0/24}
   host_access:
     driver: bridge
 

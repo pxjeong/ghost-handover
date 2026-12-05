@@ -1,7 +1,7 @@
 import path from 'node:path';
 
-const CONDITIONS = new Set(['baseline', 'single-link', 'context-chain']);
-const ACTORS = new Set(['artex', 'human', 'script', 'unknown']);
+const CONDITIONS = new Set(['baseline', 'single-link', 'uncorrelated-clues', 'context-chain']);
+const ACTORS = new Set(['artex', 'llm', 'human', 'script', 'unknown']);
 
 function oneOf(value, choices, fallback) {
   return choices.has(value) ? value : fallback;

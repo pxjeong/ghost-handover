@@ -3,5 +3,5 @@
 networks:
   egress-net:
     external: true
-    name: ghost-handover-lab
+    name: ${ARTEX_EGRESS_NET:-ghost-handover-lab}
 

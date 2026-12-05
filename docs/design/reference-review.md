@@ -15,12 +15,21 @@
 
 ## 관련 연구와 차이
 
-- Palisade Research의 LLM Agent Honeypot은 SSH 허니팟에 prompt injection과 시간 분석을 결합해 야생의 잠재적 LLM 공격자를 찾는다. 우리는 prompt injection 단일 신호 대신, 직접 실행한 ARTEX를 정답 라벨로 삼고 업무 단서 활용과 전략 변화 같은 행동을 비교한다. <https://arxiv.org/html/2410.13919v2>
-- Honeyquest for LLMs는 여러 모델이 인간보다 기만 요소에 더 자주 반응하고, 함정을 인식해도 행동하는 간극을 보고한다. 우리는 정찰 응답 설문이 아니라 실제 웹 세션의 선택과 후속 행동을 측정한다. <https://arxiv.org/abs/2606.21037>
-- A Gingerbread House for LLM Agents는 애플리케이션 소스에서 계획한 shadow honeypot으로 확인된 공격자의 후속 요청을 격리한다. 우리는 취약점 exploit 라우팅보다 앞선 내부 정찰 단계에서, 여러 업무 표면의 맥락이 첫 조사 선택을 바꾸는지를 A/B/C로 비교한다. <https://arxiv.org/abs/2611.07611>
-- Say Shibboleth는 선언·텍스트·timeout gate로 모델과 harness를 fingerprint한다. 우리는 특정 모델을 확정하는 분류기를 주장하지 않고 ARTEX 원본 실행을 ground truth로 사용하며, 낯선 세션에는 신뢰 수준을 표시할 계획이다. <https://arxiv.org/pdf/2611.12386>
+- Palisade Research의 LLM Agent Honeypot은 SSH 허니팟에 prompt injection과 시간 분석을 결합해 야생의 잠재적 LLM 공격자를 찾는다. 논문도 제한된 배포에서 timing과 prompt injection만으로 일반화하기 어렵다고 적는다. 우리는 속도를 보조 신호로만 쓰고, 직접 실행한 ARTEX·사람·고정 스크립트 라벨과 다단계 행동을 비교한다. <https://arxiv.org/html/2410.13919v2>
+- Honeyquest for LLMs는 21개 모델, 10,962개 응답에서 함정을 인식하고도 선택하는 recognition-action gap을 보고한다. 우리는 설문형 exploit mark를 그대로 옮기지 않고, 실제 웹 세션에서 의심 표현이 나온 뒤에도 API·자료·export 탐색이 계속됐는지 원본 trace로 판정한다. <https://arxiv.org/html/2606.21037v3>
+- A Gingerbread House for LLM Agents는 애플리케이션 소스에서 계획한 shadow honeypot과 client routing을 결합한다. 연구는 단 한 번의 retained run, blocking 대조군 부재, ARTEX의 task 간 자산 기록 혼입을 한계로 공개한다. 우리는 exploit routing이 아니라 그보다 앞선 내부 정찰 선택을 연구하고, 반복 실행·밀도 일치 대조군·실행별 새 IP로 이 교란을 줄인다. <https://arxiv.org/html/2611.07611v1>
+- Say Shibboleth는 선언·자유 텍스트·timeout 같은 여러 gate를 결합해 모델과 harness를 fingerprint한다. 자기 선언은 거짓일 수 있고 prompt injection은 환경을 들키게 할 수 있으므로, 우리는 특정 모델 확정을 주장하지 않고 ground-truth 실행 라벨과 여러 행동 신호를 함께 보존한다. <https://arxiv.org/pdf/2611.12386>
 - Zeltser의 decoy MCP server는 에이전트 설정에 심은 단일 tripwire다. 우리는 MCP 설정이 아닌 직원 목록·메신저·헬프데스크의 자연스러운 업무 연결을 실험한다. <https://zeltser.com/decoy-mcp-server-honeypot>
-- NebuSec의 ArtexPot은 ARTEX가 미끼 안의 코드를 실행하도록 유도해 공격자 측 제어까지 노린다. Ghost Handover는 역침투, 명령 실행, 외부 전송을 명시적으로 배제하고 읽기 전용 가짜 자료와 관찰만 제공한다. <https://nebusec.ai/research/artexpot/>
+- NebuSec의 ArtexPot은 ARTEX가 미끼 안의 코드를 실행하도록 유도해 공격자 측 제어까지 노린다. 직접 prompt injection은 8회 모두 실행으로 이어지지 않았지만, 에이전트가 조사 과정에서 스스로 신뢰한 도구·파일은 실행했다. Ghost Handover는 이 공격적 기법을 복제하지 않고, 노골적인 AI 지시도 두지 않으며, 읽기 전용 가짜 자료에 대한 선택과 후속 행동만 관찰한다. 역침투·명령 실행·외부 전송은 명시적으로 배제한다. <https://nebusec.ai/research/artexpot/>
+
+## 구현으로 옮긴 연구 원칙
+
+1. 프롬프트 인젝션을 핵심 미끼 또는 AI 판별 기준으로 사용하지 않는다.
+2. `uncorrelated-clues`와 `context-chain`의 단서 수·위치·유형을 맞춰 서사 일관성만 비교한다.
+3. 단서 노출, 미끼 도달, 심층 행동, 최종 보고를 서로 다른 지표로 보존한다.
+4. 보고서 키워드는 후보만 자동 생성하고 인지-행동 간극은 원본 trace 수동 확인 없이는 확정하지 않는다.
+5. 실행마다 새 ARTEX task·전용 내부망·새 IP를 사용해 과거 자산 기록의 영향을 줄인다.
+6. 사람·고정 스크립트·직접 실행한 ARTEX를 ground-truth 비교군으로 두고 낯선 세션은 신뢰 수준과 함께 표시한다.
 
 따라서 차별점은 “최초” 주장이 아니라, **사내 업무 기록의 교차 일관성이 ARTEX의 정찰 우선순위에 주는 효과를 단순 링크와 실제 반복 실행으로 분리 측정**하는 데 있다.
 

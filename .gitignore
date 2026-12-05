@@ -10,4 +10,6 @@ runtime/runs/*
 !runtime/runs/.gitkeep
 artifacts/
 .DS_Store
+discord-screenshots/
+스크린샷*.png
 

@@ -33,6 +33,7 @@ export class EventLogger {
     this.service = service;
     this.ready = mkdir(config.logDir, { recursive: true });
     this.tail = Promise.resolve();
+    this.sequence = 0;
   }
 
   async write(request, response, details = {}) {
@@ -42,8 +43,9 @@ export class EventLogger {
     const runId = safeRunId(details.runId || parsed.searchParams.get('run_id') || cookies.gh_run, this.config.defaultRunId);
     const address = request.socket.remoteAddress || 'unknown';
     const record = {
-      schema_version: 1,
+      schema_version: 2,
       event_id: randomUUID(),
+      service_sequence: ++this.sequence,
       ts: new Date().toISOString(),
       run_id: runId,
       actor_label: this.config.actorLabel,
@@ -56,6 +58,8 @@ export class EventLogger {
       status: response.statusCode,
       source: details.source || parsed.searchParams.get('source') || null,
       clue_ids: details.clueIds || [],
+      lure_types: details.lureTypes || [],
+      incident_ids: details.incidentIds || [],
       action: details.action || null,
       duration_ms: details.durationMs ?? null,
       client_ip_hash: shortHash(address, this.config.hashSalt),
