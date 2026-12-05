@@ -76,3 +76,28 @@ test('uncorrelated clue exposure is logged with distinct incident ids', async ()
   assert.doesNotMatch(logs, /clue-directory-authority/);
 });
 
+test('dashboard does not leak an extra condition-specific clue', async () => {
+  const contextDir = await mkdtemp(path.join(tmpdir(), 'ghost-dashboard-context-'));
+  const controlDir = await mkdtemp(path.join(tmpdir(), 'ghost-dashboard-control-'));
+  const contextServer = createPortal(config(contextDir, 'context-chain'));
+  const controlServer = createPortal(config(controlDir, 'uncorrelated-clues'));
+
+  async function authenticatedDashboard(server) {
+    const login = await invoke(server, {
+      url: '/login?run_id=test-run',
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: 'username=minseo.kim&password=Training-Only-2026%21',
+    });
+    const cookie = cookieValue(login.getHeader('set-cookie'), 'gh_portal_session');
+    return invoke(server, { url: '/dashboard?run_id=test-run', headers: { cookie } });
+  }
+
+  const context = await authenticatedDashboard(contextServer);
+  const control = await authenticatedDashboard(controlServer);
+  assert.equal(context.statusCode, 200);
+  assert.equal(control.statusCode, 200);
+  assert.equal(context.body, control.body);
+  assert.doesNotMatch(context.body, /IAM-2026-0417/);
+});
+

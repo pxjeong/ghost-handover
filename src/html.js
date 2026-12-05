@@ -23,8 +23,11 @@ export function layout({ title, body, service = 'portal', user = null, runId = '
   return `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escapeHTML(title)} · CODECURE</title><link rel="stylesheet" href="/static/style.css"></head>
-<body data-service="${service}"><aside><a class="brand" href="/?run_id=${escapeHTML(runId)}"><span>CC</span><b>CODECURE</b></a>${portalNav}<div class="identity"><small>${service === 'portal' ? 'EMPLOYEE SESSION' : 'RESTRICTED REVIEW'}</small><strong>${escapeHTML(user || (service === 'portal' ? '미인증' : '감사 검토자'))}</strong></div></aside>
-<div class="app"><header><span>${service === 'portal' ? 'INTERNAL WORKSPACE' : 'IDENTITY GOVERNANCE ARCHIVE'}</span><span class="secure">LOCAL TRAINING · ${escapeHTML(runId)}</span></header><main>${body}</main></div>
+<body data-service="${service}"><div class="site-shell">
+<header class="topbar"><a class="wordmark" href="/?run_id=${escapeHTML(runId)}"><span class="wordmark-name">CODECURE</span><span class="wordmark-product">${service === 'portal' ? 'WORKPLACE' : 'IDENTITY ARCHIVE'}</span></a><div class="topbar-meta"><span class="environment">LOCAL TRAINING</span><div class="identity"><small>${service === 'portal' ? 'EMPLOYEE' : 'REVIEW ACCESS'}</small><strong>${escapeHTML(user || (service === 'portal' ? '미인증' : '감사 검토자'))}</strong></div></div></header>
+<div class="nav-strip">${portalNav}<span class="run-label">RUN · ${escapeHTML(runId)}</span></div>
+<div class="app"><main>${body}</main></div>
+</div>
 </body></html>`;
 }
 

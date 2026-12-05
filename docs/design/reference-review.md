@@ -9,9 +9,19 @@
 - `internal/game/store.go`: 진행 상태와 동적 증거를 `progress.json`에 저장한다.
 - 기존 이야기는 `CC-317`을 따라 Reflected XSS, 경로 제한 관리자 세션 노출과 재사용으로 이어진다.
 
-새 프로젝트는 정보 구조와 시각적 분위기만 참고했다. 기존 취약한 핸들러, 쿠키, 관리자 세션, `CC-317` 사건과 풀이 코드는 복사하지 않았다. Ghost Handover의 정상 포털은 새 Node.js 구현이며 의도적 취약점이 없다.
+새 프로젝트는 직원 목록·메신저·헬프데스크라는 **정보 구조만** 참고했다. 기존 화면의 어두운 청록색, 좌측 사이드바, 원형 로고와 카드 배치는 사용하지 않았고, 취약한 핸들러, 쿠키, 관리자 세션, `CC-317` 사건과 풀이 코드도 복사하지 않았다. Ghost Handover의 정상 포털은 새 Node.js 구현이며 의도적 취약점이 없다.
 
 원본: <https://github.com/whysocscs/codecure-inside-job>
+
+## 새 프로젝트의 시각 설계
+
+한 제품의 화면을 그대로 재현하지 않고, 실제 IAM과 사건관리 제품에서 반복되는 정보 설계 원칙만 비교했다.
+
+- Linx Security의 identity governance 화면에서 조직·권한 정보를 빠르게 훑는 밀도를 참고했다. <https://www.linx.security/>
+- ServiceNow Security Incident Response에서 사건 상태, 대상, 증적을 구획하는 방식을 참고했다. <https://www.servicenow.com/docs/r/xanadu/security-management/security-incident-response/c_SIROverview.html>
+- Elastic Cases에서 사건 기록과 후속 행동을 한 작업공간 안에서 연결하는 정보 구조를 참고했다. <https://www.elastic.co/guide/en/security/current/cases-overview.html>
+
+정상 포털은 밝은 회색 작업공간, 남색 상단 내비게이션, 파랑·주황 상태 강조를 사용한다. 허니팟은 같은 회사 제품군처럼 보이되 보라·황동색의 읽기 전용 감사 보관소로 분리했다. 로고, 아이콘, 이미지, HTML 구조와 색 조합은 새로 작성했으며 위 제품의 브랜드 자산이나 화면 배치를 복사하지 않았다.
 
 ## 관련 연구와 차이
 
